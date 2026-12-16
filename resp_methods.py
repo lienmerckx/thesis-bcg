@@ -124,7 +124,7 @@ def load_resp_reference(subject_key, date_key):
     """Chest-belt reference: same file format as the BCG (header, then first sample + Unix
     timestamp (ms) + fs = 20 Hz), in picofarad. Belt removed when out of bed (Li et al.)."""
     path = SLEEP_DATA_DIR / subject_key / "Reference" / "resp" / f"{subject_key}_{date_key}_resp.csv"
-    belt, meta = load_sleep_bcg(path)
+    belt, meta = load_bcg(subject_key, date_key, "resp")
     return np.asarray(belt, dtype=float), meta
 
 def reference_resp_windows(belt, belt_meta, bcg_meta, starts, lag_s=0.0, drift_s_per_s=0.0):
@@ -214,7 +214,7 @@ def fit_resp_clock(stretches):
 # Run one night
 def run_resp_night(subject_key, date_key):
     bcg_path = SLEEP_DATA_DIR / subject_key / "BCG" / f"{subject_key}_{date_key}_BCG.csv"
-    x, meta = load_sleep_bcg(bcg_path)
+    x, meta = load_bcg(subject_key, date_key)
     x = np.asarray(x, dtype=float); fs = float(meta["fs"])
     qres = compute_quality(x, fs)
     res, y, ybad = estimate_resp_rate(x, fs, qres)
