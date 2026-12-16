@@ -47,13 +47,13 @@ def _beat_train_z(env, env_bad, env_fs, beat_times, s):
     xc = sp.fftconvolve(e, train[::-1], mode="valid") # Cross-correlate & convert to robust z-score (run fftconvolve agains reversed pulse train across all lags in [-ALIGN_MAX_LAG_SECONDS, +ALIGN_MAX_LAG_SECONDS])
     return (xc - np.median(xc)) / (1.4826 * np.median(np.abs(xc - np.median(xc))) + 1e-12)
 
-def night_reference_lag(offset, slope, ok):
+def night_reference_lag(offset, slope, ok, use_own=True):
     """ Returns (0.0, 0.0) if USE_CLOCK_ADAPTATION is False.
     Returns (offset, slope) when ok is True (per-night beat-locked fit succeeded).
     Falls back to (REFERENCE_OFFSET_S, REFERENCE_DRIFT_S_PER_H / 3600) (converting s/h to s/s) when unaligned/insufficient stretches locked."""
     if not USE_CLOCK_ADAPTATION:
         return 0.0, 0.0
-    if ok:
+    if ok and use_own: # fix 1.8: use_own=False => the tuning fallback clock is used
         return offset, slope
     return REFERENCE_OFFSET_S, REFERENCE_DRIFT_S_PER_H / 3600
 
@@ -129,7 +129,9 @@ def beat_locked_alignment(x, fs, bad_mask, beats):
     good = table[table.locked]
     if len(good) < ALIGN_MIN_LOCKED_STRETCHES or np.ptp(good.segment_mid_s) < ALIGN_MIN_SPAN_SECONDS:
         return table, np.nan, np.nan, False
-    slope, offset, _, _ = theilslopes(good.lag_s, good.segment_mid_s) # fits a Theil-Sen line if >= ALIGN_MIN_LOCKED_STRETCHES or span >= ALIGN_MIN_SPAN_SECONDS
+    slope, offset, lo, hi = theilslopes(good.lag_s, good.segment_mid_s) # fits a Theil-Sen line if >= ALIGN_MIN_LOCKED_STRETCHES or span >= ALIGN_MIN_SPAN_SECONDS
+    if (hi-lo) * 3600 > ALIGN_MAX_SLOPE_UNCERTAINTY_S_PER_H: # fix 1.8: slope too uncertain -> fallback
+        return table, np.nan, np.nan, False
     return table, float(offset), float(slope), True
 
 def apply_reference_lag(result, beats, offset, slope=0.0):

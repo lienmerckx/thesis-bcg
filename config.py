@@ -140,7 +140,8 @@ ALIGN_DRIFT_GRID_S_PER_H = np.arange(-10.0, 60.5, 1.0)
 ALIGN_MIN_PEAK_Z = 4.5
 ALIGN_LOCK_TOLERANCE_S = 5.0
 ALIGN_MAX_OFFSET_SECONDS = 60
-ALIGN_MIN_LOCKED_STRETCHES = 3
+ALIGN_MIN_LOCKED_STRETCHES = 5 # fix 1.8(was 3): Stricter clock, clock alignment was fragile and fitted on the test nights
+ALIGN_MAX_SLOPE_UNCERTAINTY_S_PER_H = 10 # fix 1.8: 95% interval of the drift wider than this -> fallback
 ALIGN_MIN_SPAN_SECONDS = 7200
 
 # Fallback for nights that do not lock: median offset and drift of the locked tuning nights (Section 5.2)

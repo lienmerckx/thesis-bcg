@@ -68,7 +68,7 @@ def night_windows(s, d):
         n = Night(s, d)
         q = night_quality(n); bad = bad_mask(q)
         ref, a = night_reference(n), night_alignment(n)
-        lag = night_reference_lag(a["offset"], a["slope"], a["ok"])
+        lag = night_reference_lag(a["offset"], a["slope"], a["ok"], use_own=own_clock or s in TUNE_SUBJECTS)   # fix 1.8
 
         def method(stage, estimator, mask, variant="", **kw):
             return cached_night(stage, s, d, lambda: estimator(n.x, n.fs, mask, **kw)[0], variant=variant)

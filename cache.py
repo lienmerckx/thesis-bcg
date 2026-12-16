@@ -21,7 +21,7 @@ STAGES = {
     "alignment": {"files": ["clock.py"], "parents": ["quality", "reference"],
                   "settings": ["ALIGN_SEGMENT_SECONDS", "ALIGN_STEP_SECONDS", "ALIGN_MAX_LAG_SECONDS", "ALIGN_DRIFT_GRID_S_PER_H",
                                "ALIGN_MIN_PEAK_Z", "ALIGN_LOCK_TOLERANCE_S", "ALIGN_MAX_OFFSET_SECONDS",
-                               "ALIGN_MIN_LOCKED_STRETCHES", "ALIGN_MIN_SPAN_SECONDS", "USE_QUALITY_CONTROL"]},
+                               "ALIGN_MIN_LOCKED_STRETCHES", "ALIGN_MIN_SPAN_SECONDS", "USE_QUALITY_CONTROL", "ALIGN_MAX_SLOPE_UNCERTAINTY_S_PER_H"]}, # fix 1.8(added max slope uncertainty): Stricter clock, clock alignment was fragile and fitted on the test nights
     "hilbert":   {"files": ["hr_common.py", "hilbert.py"], "parents": ["quality"],
                   "settings": HR_COMMON + ["HIL_PASSBAND", "HIL_FRONTEND", "HIL_FILTER_ORDER", "HIL_SMOOTHING_SECONDS",
                                "HIL_ENVELOPE_FS", "HIL_HPS_HARMONICS", "HIL_SCORE", "HIL_WHITEN_HALF_WIDTH_BPM",
