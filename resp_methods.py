@@ -65,8 +65,8 @@ def breath_peaks_rate(seg, valid, period_s, fs_r=RESP_FS):
     rate = 60 / median interval."""
     if not np.isfinite(period_s) or valid.sum() < 3 * period_s * fs_r:
         return np.nan, 0, np.array([], int)
-    z = np.where(valid, robust_zscore(np.where(valid, seg, np.nan)), np.nanmin(seg))
-    z = np.nan_to_num(z, nan=np.nanmin(z))
+    z = np.where(valid, robust_zscore(np.where(valid, seg, np.nan)), np.nan)      # bug 3: fill with the z-score minimum
+    z = np.where(valid, z, np.nanmin(z))
     peaks, _ = sp.find_peaks(z, distance=max(1, int(0.6 * period_s * fs_r)), prominence=0.5)
     peaks = peaks[valid[peaks]]
     if len(peaks) < 2:
