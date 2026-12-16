@@ -127,6 +127,21 @@ def load_resp_reference(subject_key, date_key):
     belt, meta = load_bcg(subject_key, date_key, "resp")
     return np.asarray(belt, dtype=float), meta
 
+def belt_rate_zero_crossing(seg, valid, fs_r=RESP_FS, min_breath_s=1.5):
+    """Fix 1.2: reference breathing rate from the belt alone: count upward crossings (with hysteresis)."""
+    y = seg - np.median(seg[valid]); thr = 0.1 * np.std(y[valid])
+    ups, armed = [], False
+    for i in range(1, len(y)):
+        if not (valid[i] and valid[i - 1]):
+            armed = False; continue
+        if y[i] < -thr:
+            armed = True
+        elif armed and y[i] > thr:
+            if not ups or (i - ups[-1]) / fs_r >= min_breath_s:
+                ups.append(i)
+            armed = False
+    return 60.0 * (len(ups) - 1) / ((ups[-1] - ups[0]) / fs_r) if len(ups) >= 3 else np.nan
+
 def reference_resp_windows(belt, belt_meta, bcg_meta, starts, lag_s=0.0, drift_s_per_s=0.0):
     """Reference rate per BCG window from the belt (same breathing pipeline: band-pass, tracked
     period, breath peaks). Quality per window: belt worn (not flat), finite, clear breathing.
@@ -151,13 +166,12 @@ def reference_resp_windows(belt, belt_meta, bcg_meta, starts, lag_s=0.0, drift_s
         seg, valid = y[s:s + win], ~ybad[s:s + win]
         if valid.mean() < 0.8:
             rows.append({"reference_rr_rpm": np.nan, "reference_status": "Reference: belt not worn / missing"}); continue
+        rate = belt_rate_zero_crossing(seg, valid)                      # fix 1.2: a separate, simple method
         shs, raw = resp_score_curve(seg, valid)
-        period = 60.0 / RPM_GRID[np.argmax(shs)]
-        rate, n_acc, _ = breath_peaks_rate(seg, valid, period)
-        clear = raw[np.argmax(shs)] >= 0.5
-        if not np.isfinite(rate) or not clear:
-            rows.append({"reference_rr_rpm": np.nan, "reference_status": "Reference: irregular breathing"}); continue
-        rows.append({"reference_rr_rpm": rate, "reference_status": "Reference OK"})
+        if not np.isfinite(rate):
+            rows.append({"reference_rr_rpm": np.nan, "reference_status": "Reference: no breaths found"}); continue
+        rows.append({"reference_rr_rpm": rate, "reference_status": "Reference OK",
+                     "regular_breathing": raw[np.argmax(shs)] >= 0.5})       # fix 1.2: kept as a label, not dropped
     return pd.DataFrame(rows), (y, ybad, offset)
 
 
