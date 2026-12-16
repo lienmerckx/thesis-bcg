@@ -36,8 +36,8 @@ def bad_mask(q):
 
 def night_quality(n):
     def compute():
-        q = compute_quality(n.x, n.fs, movement_factor=LENIENT_MOVEMENT_FACTOR)   # fix 1.1: compute_quality(n.x, n.fs)
-        return {k: q[k] for k in ("labels", "trace", "sqi", "empty_runs", "params")} | {"bed": bed_and_movement_metrics(compute_quality(n.x, n.fs), n.fs)}
+        q = compute_quality(n.x, n.fs)                       # fix 1.1: the final Part 2 settings (factor 5, buffered)
+        return {k: q[k] for k in ("labels", "trace", "sqi", "empty_runs", "params")} | {"bed": bed_and_movement_metrics(q, n.fs)}
     q = cached_night("quality", n.s, n.d, compute)
     q["mask"] = (q["labels"] >= 1) & (q["labels"] <= 4)        # rebuilt, not stored
     return q

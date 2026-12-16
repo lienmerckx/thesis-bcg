@@ -83,6 +83,19 @@ def heart_visibility_sqi(band, bad, fs, q=QUALITY_SETTINGS):
         rows.append({"start_seconds": st, "heart_sqi": val})
     return pd.DataFrame(rows)
 
+# Fix of problem 1.1
+def buffered_movement(qres, fs, factor):
+    """Movement mask at another factor, with the SAME buffers as compute_quality (fix 1.1)."""
+    tr, lab, q = qres["trace"], qres["labels"], qres["params"]
+    n = len(lab); t_idx = np.round(tr.time_seconds.to_numpy() * fs).astype(int)
+    moving = np.zeros(n, bool)
+    for a, b in boolean_runs((tr.ratio_median > factor).to_numpy()):
+        lo = max(0, t_idx[a] - int((q["movement_pre_s"] + q["sd_window_s"] / 2) * fs))
+        hi = min(n, (t_idx[b - 1] if b - 1 < len(t_idx) else n) + int((q["movement_post_s"] + q["sd_window_s"] / 2) * fs))
+        moving[lo:hi] = True
+    return moving & ((lab == 0) | (lab == 4) | (lab == 5))
+# End of fix 1.1
+
 def window_quality_features(qres, starts, window_s, fs, factor_grid=(2, 2.5, 3, 4, 5, 6, 8, 10),
                             n2_grid=(3, 4, 6, 8, 10, 12, 16)):
     """Per HR window: median heart SQI, fraction of time per label, and the fraction of time
@@ -100,6 +113,7 @@ def window_quality_features(qres, starts, window_s, fs, factor_grid=(2, 2.5, 3, 
     t_tr = tr.time_seconds.to_numpy()
     sqi_lookup = dict(zip(np.round(sqi.start_seconds, 3), sqi.heart_sqi))
     rm, rd = tr.ratio_median.to_numpy(), tr.ratio_mad.to_numpy()
+    move_masks = {k: buffered_movement(qres, fs, k) for k in factor_grid}      # fix 1.1
     for st in starts:
         a, b = np.searchsorted(t_tr, st), np.searchsorted(t_tr, st + window_s)
         la = lab[int(st * fs):int((st + window_s) * fs)]
@@ -114,8 +128,8 @@ def window_quality_features(qres, starts, window_s, fs, factor_grid=(2, 2.5, 3, 
                                   clean_run_id[int(st * fs)] == clean_run_id[min(len(lab) - 1, int((st + window_s) * fs) - 1)] and
                                   clean_run_id[int(st * fs)] > 0)
         for k in factor_grid:
-            r[f"move_med_{k}"] = np.mean(rm[a:b] > k) if b > a else np.nan
-        for k in n2_grid:
+            r[f"move_med_{k}"] = move_masks[k][int(st * fs):int((st + window_s) * fs)].mean()      # fix 1.1
+            for k in n2_grid:
             r[f"move_mad_{k}"] = np.mean(rd[a:b] > k) if b > a else np.nan
         rows.append(r)
     return pd.DataFrame(rows)

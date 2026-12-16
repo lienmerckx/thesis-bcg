@@ -85,8 +85,7 @@ USE_SAVED_QUALITY = True
 if USE_SAVED_QUALITY and FINAL_SETTINGS.get("quality") and FINAL_SETTINGS.get("quality_target_met"):
     QUALITY_SETTINGS.update(FINAL_SETTINGS["quality"])
 LI_CLEAN_STRETCH_SECONDS = 300
-LENIENT_MOVEMENT_FACTOR = 10.0 
-# the v51 multi-night mask; REMOVE with fix 1.1
+# LENIENT_MOVEMENT_FACTOR = 10.0 # the v51 multi-night mask. Removed with fix 1.1
 
 ## 3.Quality control on reference (In notebook:Part 2, section 5)
 REFERENCE_TIMEZONE = "Asia/Shanghai"

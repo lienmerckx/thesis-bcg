@@ -13,8 +13,7 @@ HR_COMMON = ["HR_LIMITS_BPM", "BPM_GRID", "HR_WINDOW_SECONDS", "HR_STEP_SECONDS"
 STAGES = {
     "quality":   {"files": ["bcg_io.py", "signal_utils.py", "quality.py"], "parents": [],
                   "settings": ["QUALITY_SETTINGS", "FILTER_EDGE_GUARD_SECONDS", "HR_WINDOW_SECONDS", "HR_STEP_SECONDS",
-                               "OUT_OF_BED_FRACTION", "LI_CLEAN_STRETCH_SECONDS",
-                               "LENIENT_MOVEMENT_FACTOR"]},           # remove LENIENT_MOVEMENT_FACTOR with fix 1.1
+                               "OUT_OF_BED_FRACTION", "LI_CLEAN_STRETCH_SECONDS"]},  # removed LENIENT_MOVEMENT_FACTOR with fix 1.1
     "reference": {"files": ["reference.py"], "parents": [],
                   "settings": ["REFERENCE_TIMEZONE", "REF_LOCAL_BEATS", "REF_TOLERANCE", "REF_HR_COLUMN_TOLERANCE_BPM",
                                "REF_REMOVED_BEATS", "MIN_REFERENCE_BEATS", "REF_MIN_VALID_TIME_FRACTION", "REF_FLAGS_USED",
@@ -36,7 +35,7 @@ STAGES = {
                                "BRU_LOCAL_TOLERANCE", "MIN_BRU_CONSISTENCY", "BRU_ESTIMATORS", "BRU_TRACK_WEIGHT"]},
     "nights":    {"files": ["pipeline.py"], "parents": ["quality", "reference", "alignment", "hilbert", "peaks", "fused"],
                   "settings": ["RUN_NO_QC_COMPARISON", "MAX_ARTEFACT_FRACTION", "USE_QUALITY_CONTROL", "PK_DISTANCE_MODE",
-                               "HR_WINDOW_SECONDS", "LENIENT_MOVEMENT_FACTOR"]},
+                               "HR_WINDOW_SECONDS"]}, # Removed LENIENT_MOVEMENT_FACTOR with fix 1.1
     "resp":      {"files": ["resp_methods.py"], "parents": ["quality"],
                   "settings": ["RESP_BAND", "RESP_LIMITS_RPM", "RPM_GRID", "RESP_FS", "RESP_WINDOW_SECONDS", "RESP_STEP_SECONDS",
                                "RESP_TRACK_SCALE_RPM", "RESP_SHS_HARMONICS", "RESP_INTERVAL_TOLERANCE", "MIN_BREATHS",
