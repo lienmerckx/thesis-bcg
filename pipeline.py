@@ -126,7 +126,13 @@ def apply_clock_alignment(windows, summary, own_clock=True):
         w = windows.loc[idx]
         windows.loc[idx, "reference_hr_bpm"] = apply_reference_lag(w, ref["beats"], *lag)
         windows.loc[idx, "reference_raw_hr_bpm"] = apply_reference_lag(w, ref["beats_raw"], *lag)
-        # fix 1.7 (rate correction of the HR columns) goes here
+        # Fix 1.7: clock drift is a BCG sampling-rate error, so it affects the HR columns too (not just the reference)
+        # Rate correction of the HR columns
+        for c in [c for c in windows.columns if c.endswith("_hr") or c.endswith("_hr_noqc")]:
+            if c + "_fs140" not in windows:
+                windows[c + "_fs140"] = windows[c]
+            windows.loc[idx, c] = windows.loc[idx, c + "_fs140"] * ((1 + lag[1]) if CORRECT_BCG_RATE else 1)
+        # End fix 1.7
         m = (summary.subject == s) & (summary.date == d)
         summary.loc[m, "aligned"] = a["ok"]; summary.loc[m, "lag_s"] = lag[0]; summary.loc[m, "drift_s_per_h"] = lag[1] * 3600
     return windows, summary

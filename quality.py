@@ -130,7 +130,7 @@ def window_quality_features(qres, starts, window_s, fs, factor_grid=(2, 2.5, 3, 
         for k in factor_grid:
             r[f"move_med_{k}"] = move_masks[k][int(st * fs):int((st + window_s) * fs)].mean()      # fix 1.1
             for k in n2_grid:
-            r[f"move_mad_{k}"] = np.mean(rd[a:b] > k) if b > a else np.nan
+                r[f"move_mad_{k}"] = np.mean(rd[a:b] > k) if b > a else np.nan
         rows.append(r)
     return pd.DataFrame(rows)
 

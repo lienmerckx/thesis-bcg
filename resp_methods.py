@@ -237,5 +237,8 @@ def resp_night_table(x, fs, meta, qres, subject_key, date_key):
     clock = fit_resp_clock(resp_clock_stretches(y, ybad, yb, ybb, offset))
     ref, _ = reference_resp_windows(belt, belt_meta, meta, res.start_seconds.to_numpy(),
                                     lag_s=clock["offset_s"], drift_s_per_s=clock["drift_s_per_s"])
+    res["rr_rpm_fs140"] = res.rr_rpm                                      # fix 1.7: the rate as recorded
+    if CORRECT_BCG_RATE:
+        res["rr_rpm"] = res.rr_rpm * (1 + clock["drift_s_per_s"])
     return pd.concat([res, ref], axis=1).assign(subject=subject_key, date=date_key, lag_s=clock["offset_s"],
                                                 drift_s_per_h=clock["drift_s_per_s"] * 3600, clock_locked=clock["locked"])

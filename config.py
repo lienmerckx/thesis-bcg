@@ -226,5 +226,6 @@ RESP_TEST_SUBJECTS = TEST_SUBJECTS
 EXCLUDED_NIGHTS = {}
 
 ### Runs 
-RUN_NO_QC_COMPARISON = True                              # False once the QC decision is written up
+CORRECT_BCG_RATE = True # fix 1.7: BCG rates x (1 + clock drift); False = as recorded (140 Hz)
+RUN_NO_QC_COMPARISON = True # False once the QC decision is written up
 QUICK_NIGHTS = []     
