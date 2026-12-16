@@ -89,7 +89,7 @@ def buffered_movement(qres, fs, factor):
     tr, lab, q = qres["trace"], qres["labels"], qres["params"]
     n = len(lab); t_idx = np.round(tr.time_seconds.to_numpy() * fs).astype(int)
     moving = np.zeros(n, bool)
-    for a, b in boolean_runs((tr.ratio_median > factor).to_numpy()):
+    for a, b in boolean_runs(((tr.ratio_median > factor) & tr.usable).to_numpy()):   # bug 5
         lo = max(0, t_idx[a] - int((q["movement_pre_s"] + q["sd_window_s"] / 2) * fs))
         hi = min(n, (t_idx[b - 1] if b - 1 < len(t_idx) else n) + int((q["movement_post_s"] + q["sd_window_s"] / 2) * fs))
         moving[lo:hi] = True
@@ -218,12 +218,14 @@ def compute_quality(x, fs, **overrides):
     sos = butter(4, q["movement_band"], btype="bandpass", fs=fs, output="sos")
     band = sosfiltfilt(sos, centred)
     sd_band = _rolling_sd(band, int(q["sd_window_s"] * fs))
+    guard = int(round(FILTER_EDGE_GUARD_SECONDS * fs))                       # bug 5: movement edge guard
+    near_bad = maximum_filter1d((~usable).astype(np.uint8), size=2 * guard + 1) > 0 if guard > 0 else ~usable
     step = int(q["sd_step_s"] * fs)
     t_idx = np.arange(0, n, step)
     tr = pd.DataFrame({"time_seconds": t_idx / fs,
                        "activity_sd": raw_sd[t_idx],      # Li et al. SD(i): raw signal, 5 s
                        "sd_band": sd_band[t_idx],         # movement input: 2-15 Hz, 2 s
-                       "usable": usable[t_idx]})
+                       "usable": (~near_bad)[t_idx]})     # bug 5
     sd_for_ref = tr.sd_band.where(tr.usable)                  # clipped / empty time excluded
     win = int(q["local_reference_min"] * 60 / q["sd_step_s"]) | 1
     tr["local_median"] = sd_for_ref.rolling(win, center=True, min_periods=win // 4).median()
@@ -234,9 +236,9 @@ def compute_quality(x, fs, **overrides):
     tr["ratio_median"] = tr.sd_band / tr.local_median           # "how many times the local level"
     tr["ratio_mad"] = tr.sd_band / tr.local_mad                 # Li et al. form: SD / MAD
     if q["movement_rule"] == "li_mad":          # [tested, not adopted] Li et al.'s rule (Part 3, Section 5.3)
-        moving_tr = (tr.ratio_mad > q["li_n2"]).to_numpy()
+        moving_tr = ((tr.ratio_mad > q["li_n2"]) & tr.usable).to_numpy() # bug 5
     else:                                       # final: local-median rule
-        moving_tr = (tr.ratio_median > q["movement_factor"]).to_numpy()
+        moving_tr = ((tr.ratio_median > q["movement_factor"]) & tr.usable).to_numpy() # bug 5
     moving = np.zeros(n, dtype=bool)
     for a, b in boolean_runs(moving_tr):
         lo = max(0, t_idx[a] - int((q["movement_pre_s"] + q["sd_window_s"] / 2) * fs))
