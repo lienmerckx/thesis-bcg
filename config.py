@@ -218,10 +218,11 @@ RESP_CLOCK_FALLBACK = (float(FINAL_SETTINGS.get("resp_clock_offset_s", 14.21)),
 
 
 ### Subjects: the v51 splits
-TUNE_SUBJECTS = ["01", "03", "05", "07", "09", "11", "13", "15", "17", "19", "31"]
-TEST_SUBJECTS = ["02", "04", "06", "08", "10", "12", "14", "16", "18", "20", "32"]
-RESP_TUNE_SUBJECTS = ["07", "12", "14", "16", "18", "20", "22", "25", "27", "29", "31"]   # fix 1.6: one split for both
-RESP_TEST_SUBJECTS = ["11", "13", "15", "17", "19", "21", "24", "26", "28", "30", "32"]
+# Fix 1.6: ONE split over every subject with HR or belt data (sorted; [0::2] tuning, [1::2] test)
+TUNE_SUBJECTS = ['01', '03', '05', '07', '09', '11', '13', '15', '17', '19', '21', '24', '26', '28', '30', '32']
+TEST_SUBJECTS = ['02', '04', '06', '08', '10', '12', '14', '16', '18', '20', '22', '25', '27', '29', '31']
+RESP_TUNE_SUBJECTS = TUNE_SUBJECTS        # the same subjects for HR and RR
+RESP_TEST_SUBJECTS = TEST_SUBJECTS
 EXCLUDED_NIGHTS = {}
 
 ### Runs 
