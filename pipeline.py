@@ -68,7 +68,7 @@ def night_windows(s, d):
         n = Night(s, d)
         q = night_quality(n); bad = bad_mask(q)
         ref, a = night_reference(n), night_alignment(n)
-        lag = night_reference_lag(a["offset"], a["slope"], a["ok"], use_own=own_clock or s in TUNE_SUBJECTS)   # fix 1.8
+                lag = night_reference_lag(a["offset"], a["slope"], a["ok"])
 
         def method(stage, estimator, mask, variant="", **kw):
             return cached_night(stage, s, d, lambda: estimator(n.x, n.fs, mask, **kw)[0], variant=variant)
@@ -122,7 +122,7 @@ def apply_clock_alignment(windows, summary, own_clock=True):
     for (s, d), idx in windows.groupby(["subject", "date"]).groups.items():
         n = Night(s, d)
         ref, a = night_reference(n), night_alignment(n)
-        lag = night_reference_lag(a["offset"], a["slope"], a["ok"])   # fix 1.8: use_own=own_clock or s in TUNE_SUBJECTS
+        lag = night_reference_lag(a["offset"], a["slope"], a["ok"], use_own=own_clock or s in TUNE_SUBJECTS)   # fix 1.8
         w = windows.loc[idx]
         windows.loc[idx, "reference_hr_bpm"] = apply_reference_lag(w, ref["beats"], *lag)
         windows.loc[idx, "reference_raw_hr_bpm"] = apply_reference_lag(w, ref["beats_raw"], *lag)
